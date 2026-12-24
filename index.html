@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For Joy — Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Lora:ital,wght@0,400;0,600;1,400&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #fffaf2;
+      --ink: #3b2016;
+      --crimson: #b92b27;
+      --brown: #4e2a1c;
+      --gold: #e7be6a;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      position: relative;
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+      background: #1b1214;
+      color: var(--paper);
+      overflow-x: hidden;
+    }
+
+    /* Full-page Christmas village backdrop (mas.jpg) + vignette */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(43, 22, 16, 0.25), rgba(24, 13, 15, 0.72) 78%),
+        url("mas.jpg") center / cover no-repeat;
+      filter: saturate(1.08) contrast(1.03);
+    }
+
+    /* Full-page interactive snow canvas */
+    #pageSnow {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 18px;
+      gap: 20px;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    .screen.fade-out { opacity: 0; pointer-events: none; }
+    .hidden { display: none !important; }
+
+    /* Intro screen */
+    .intro-card {
+      position: relative;
+      text-align: center;
+      max-width: 430px;
+      padding: 40px 26px 32px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 250, 242, 0.95), rgba(246, 234, 220, 0.92));
+      color: var(--ink);
+      border: 3px solid var(--crimson);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48), inset 0 0 0 5px rgba(122, 58, 38, 0.14);
+    }
+    .ribbon-bow {
+      position: relative;
+      width: 68px;
+      height: 28px;
+      margin: 0 auto 12px;
+    }
+    .ribbon-bow::before,
+    .ribbon-bow::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      width: 30px;
+      height: 22px;
+      border: 5px solid var(--crimson);
+      border-radius: 16px 16px 4px 16px;
+      background: rgba(185, 43, 39, 0.12);
+    }
+    .ribbon-bow::before { left: 2px; transform: rotate(-18deg); }
+    .ribbon-bow::after { right: 2px; transform: scaleX(-1) rotate(-18deg); }
+    .eyebrow {
+      letter-spacing: 3.5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--crimson);
+      margin-bottom: 10px;
+    }
+    h1.script {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.2rem, 7vw, 3.2rem);
+      font-weight: 400;
+      line-height: 1.2;
+      color: var(--brown);
+      margin-bottom: 22px;
+    }
+    .btn-open {
+      border: 0;
+      padding: 14px 30px;
+      border-radius: 999px;
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--paper);
+      background: linear-gradient(135deg, #c62828, #7b1b18);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(123, 27, 24, 0.35), 0 0 0 2px var(--paper);
+      transition: transform 0.2s ease;
+    }
+    .btn-open:active { transform: scale(0.97); }
+
+    /* Controls */
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .ctrl-btn {
+      border: 1.5px solid rgba(255, 250, 242, 0.6);
+      background: rgba(59, 32, 22, 0.82);
+      backdrop-filter: blur(8px);
+      color: var(--paper);
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .ctrl-btn:hover { background: var(--crimson); }
+
+    /* Main experience */
+    .grid {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+    .globe-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .globe {
+      position: relative;
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.72), rgba(255, 232, 224, 0.24) 56%, rgba(86, 22, 24, 0.72));
+      border: 4px solid rgba(255, 250, 242, 0.88);
+      box-shadow: inset 0 0 38px rgba(255, 250, 242, 0.45), 0 18px 40px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .snow-bank {
+      position: absolute;
+      bottom: -24px; left: -10%; right: -10%;
+      height: 82px;
+      background: var(--paper);
+      border-radius: 50%;
+      z-index: 2;
+    }
+    .cabin {
+      position: absolute;
+      bottom: 44px; left: 36%;
+      transform: translateX(-50%);
+      width: 78px; height: 44px;
+      background: #6a3622;
+      border-radius: 4px;
+      box-shadow: 0 0 16px rgba(231, 190, 106, 0.55);
+      z-index: 3;
+    }
+    .cabin::before {
+      content: "";
+      position: absolute;
+      top: -24px; left: -8px; right: -8px;
+      border-left: 47px solid transparent;
+      border-right: 47px solid transparent;
+      border-bottom: 26px solid var(--crimson);
+    }
+    .cabin::after {
+      content: "";
+      position: absolute;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      width: 18px; height: 14px;
+      border-radius: 2px;
+      background: #ffe08a;
+      box-shadow: 0 0 10px rgba(255, 224, 138, 0.9);
+    }
+
+    /* Decorated Christmas tree inside the snow globe */
+    .xmas-tree {
+      position: absolute;
+      bottom: 46px;
+      left: 71%;
+      transform: translateX(-50%);
+      width: 84px;
+      height: 118px;
+      z-index: 3;
+      pointer-events: none;
+    }
+    .tree-trunk {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      background: #4e2a1c;
+      border-radius: 2px;
+    }
+    .tree-tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-style: solid;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.25));
+    }
+    .tree-tier.t1 { bottom: 12px; border-width: 0 42px 46px 42px; border-color: transparent transparent #1f5c3a transparent; }
+    .tree-tier.t2 { bottom: 38px; border-width: 0 34px 40px 34px; border-color: transparent transparent #276f47 transparent; }
+    .tree-tier.t3 { bottom: 62px; border-width: 0 25px 34px 25px; border-color: transparent transparent #2f8254 transparent; }
+    .tree-star {
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--gold);
+      font-size: 20px;
+      line-height: 1;
+      text-shadow: 0 0 12px rgba(255, 224, 138, 0.95);
+    }
+    .ornament {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(255, 250, 242, 0.7);
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+    .ornament.red { background: #e53935; }
+    .ornament.gold { background: #ffd54f; animation-delay: 0.4s; }
+    .ornament.cream { background: #fffaf2; animation-delay: 0.9s; }
+    .ornament.o1 { bottom: 24px; left: 24px; }
+    .ornament.o2 { bottom: 20px; right: 22px; }
+    .ornament.o3 { bottom: 48px; left: 31px; }
+    .ornament.o4 { bottom: 44px; right: 30px; }
+    .ornament.o5 { bottom: 70px; left: 37px; }
+    .ornament.o6 { bottom: 68px; right: 37px; }
+    @keyframes twinkle {
+      from { opacity: 0.65; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1.18); }
+    }
+
+    .base {
+      position: relative;
+      width: 226px; height: 50px;
+      margin-top: -12px;
+      background: linear-gradient(90deg, #3b1c12, #9b2226 30%, #6a2f1d 50%, #9b2226 70%, #3b1c12);
+      border-radius: 12px 12px 26px 26px;
+      border-top: 5px solid var(--paper);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+    }
+    .flake {
+      position: absolute;
+      top: -10px;
+      background: var(--paper);
+      border-radius: 50%;
+      opacity: 0.92;
+      z-index: 4;
+      animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(290px); } }
+    .shake { animation: shake 0.55s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0) rotate(0); }
+      25% { transform: translateX(-10px) rotate(-3deg); }
+      75% { transform: translateX(10px) rotate(3deg); }
+    }
+    .btn-shake {
+      background: var(--paper);
+      color: var(--crimson);
+      border: 2px solid var(--crimson);
+      font-weight: 600;
+      padding: 9px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .letter {
+      position: relative;
+      background: rgba(255, 250, 242, 0.96);
+      color: var(--ink);
+      font-family: 'Lora', serif;
+      padding: 30px 26px 26px;
+      border-radius: 12px;
+      border-top: 8px solid var(--crimson);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      line-height: 1.72;
+    }
+    .letter h2 { font-style: italic; color: var(--crimson); margin-bottom: 14px; font-size: 1.48rem; }
+    .letter p { margin-bottom: 12px; font-size: 0.98rem; }
+    .sign { text-align: right; font-style: italic; color: var(--brown); margin-top: 16px; font-weight: 600; }
+
+    /* Interactive Polaroid Photo Deck */
+    .deck-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      max-width: 340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .polaroid {
+      position: relative;
+      width: 100%;
+      background: var(--paper);
+      padding: 12px 12px 46px;
+      border-radius: 6px;
+      border: 2px solid rgba(185, 43, 39, 0.28);
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.48);
+      transform: rotate(-2deg);
+      cursor: pointer;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .polaroid:hover { transform: rotate(-0.5deg) translateY(-3px); }
+    .polaroid img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; border-radius: 2px; }
+    .photo-badge {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(78, 42, 28, 0.85);
+      color: var(--paper);
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 250, 242, 0.45);
+    }
+    .caption {
+      color: var(--brown);
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.92rem;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .deck-nav { display: flex; align-items: center; gap: 12px; }
+    .deck-btn {
+      border: 1.5px solid rgba(255, 250, 242, 0.65);
+      background: rgba(59, 32, 22, 0.84);
+      color: var(--paper);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .deck-btn:hover { background: var(--crimson); }
+    .dots { display: flex; gap: 7px; }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 250, 242, 0.35);
+      cursor: pointer;
+      padding: 0;
+    }
+    .dot.active { background: var(--gold); transform: scale(1.2); }
+  </style>
+</head>
+<body>
+  <canvas id="pageSnow" aria-hidden="true"></canvas>
+
+  <section id="intro" class="screen">
+    <div class="intro-card">
+      <div class="ribbon-bow" aria-hidden="true"></div>
+      <div class="eyebrow">FOR JOY</div>
+      <h1 class="script">Merry Christmas</h1>
+      <button class="btn-open" id="openBtn">Open your snow globe</button>
+    </div>
+  </section>
+
+  <main id="experience" class="screen hidden">
+    <div class="controls">
+      <button class="ctrl-btn" id="audioBtn">Play Song</button>
+      <button class="ctrl-btn" id="blizzardBtn">Snow Gust</button>
+    </div>
+
+    <div class="grid">
+      <div class="globe-wrap">
+        <div class="globe" id="globe" title="Click or tap to shake">
+          <div class="cabin"></div>
+          <div class="xmas-tree" aria-hidden="true">
+            <div class="tree-star">★</div>
+            <div class="tree-tier t3"></div>
+            <div class="tree-tier t2"></div>
+            <div class="tree-tier t1"></div>
+            <div class="ornament gold o1"></div>
+            <div class="ornament cream o2"></div>
+            <div class="ornament red o3"></div>
+            <div class="ornament gold o4"></div>
+            <div class="ornament cream o5"></div>
+            <div class="ornament red o6"></div>
+            <div class="tree-trunk"></div>
+          </div>
+          <div class="snow-bank"></div>
+        </div>
+        <div class="base"></div>
+        <button class="btn-shake" id="shakeBtn">Shake snow globe</button>
+      </div>
+
+      <article class="letter">
+        <h2 id="letterTitle">Merry Christmas, Joy</h2>
+        <div id="letterBody"></div>
+        <div class="sign" id="letterSign"></div>
+      </article>
+
+      <div class="deck-wrap">
+        <figure class="polaroid" id="polaroidCard" title="Tap for next photo">
+          <span class="photo-badge" id="photoCounter">1 / 3</span>
+          <img id="photoImg" src="us.jpg" alt="Us together" />
+          <figcaption class="caption" id="photoCaption"></figcaption>
+        </figure>
+        <div class="deck-nav">
+          <button class="deck-btn" id="prevPhoto">Prev</button>
+          <div class="dots" id="photoDots" aria-label="Photo selector"></div>
+          <button class="deck-btn" id="nextPhoto">Next</button>
+        </div>
+      </div>
+    </div>
+    <audio id="bgm" src="Goo%20Goo%20Dolls%20-%20Iris.mp3" loop preload="none"></audio>
+  </main>
+
+  <script>
+    const GIFT_DATA = {
+      id: 'christmas-2026',
+      title: 'Merry Christmas, Joy',
+      audio: 'Goo%20Goo%20Dolls%20-%20Iris.mp3',
+      photos: [
+        { src: 'us.jpg', caption: 'Christmas with Joy, my favorite memory.' },
+        { src: 'us1.jpg', caption: 'Every moment beside you feels like home.' },
+        { src: 'us2.jpg', caption: 'Here is to many more seasons together.' }
+      ],
+      paragraphs: [
+        'I wanted to give you something you could hold up to the light.',
+        'Every time it snows in here, that is me thinking of you—the small ordinary days, shaken up and settling again, and you in the middle of all of them.',
+        'Thank you for being my favorite place to come home to.'
+      ],
+      signature: 'Always, Reymar'
+    };
+
+    const intro = document.getElementById('intro');
+    const experience = document.getElementById('experience');
+    const globe = document.getElementById('globe');
+    const bgm = document.getElementById('bgm');
+    const audioBtn = document.getElementById('audioBtn');
+
+    document.getElementById('letterTitle').textContent = GIFT_DATA.title;
+    document.getElementById('letterBody').innerHTML = GIFT_DATA.paragraphs.map(p => `<p>${p}</p>`).join('');
+    document.getElementById('letterSign').textContent = GIFT_DATA.signature;
+    bgm.src = GIFT_DATA.audio;
+
+    // Interactive 3-photo Polaroid deck
+    const photoImg = document.getElementById('photoImg');
+    const photoCaption = document.getElementById('photoCaption');
+    const photoCounter = document.getElementById('photoCounter');
+    const photoDots = document.getElementById('photoDots');
+    const polaroidCard = document.getElementById('polaroidCard');
+    let activePhotos = [...GIFT_DATA.photos];
+    let photoIdx = 0;
+
+    function renderDots() {
+      photoDots.innerHTML = '';
+      activePhotos.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dot' + (idx === photoIdx ? ' active' : '');
+        btn.setAttribute('aria-label', `Show photo ${idx + 1}`);
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showPhoto(idx);
+        });
+        photoDots.appendChild(btn);
+      });
+    }
+
+    function showPhoto(idx) {
+      if (!activePhotos.length) return;
+      photoIdx = (idx + activePhotos.length) % activePhotos.length;
+      const item = activePhotos[photoIdx];
+      polaroidCard.style.opacity = '0.35';
+      photoImg.onload = () => { polaroidCard.style.opacity = '1'; };
+      photoImg.onerror = () => {
+        if (activePhotos.length > 1) {
+          activePhotos.splice(photoIdx, 1);
+          photoIdx = photoIdx % activePhotos.length;
+          renderDots();
+          showPhoto(photoIdx);
+        } else {
+          polaroidCard.style.opacity = '1';
+        }
+      };
+      photoImg.src = item.src;
+      photoCaption.textContent = item.caption;
+      photoCounter.textContent = `${photoIdx + 1} / ${activePhotos.length}`;
+      renderDots();
+    }
+
+    document.getElementById('prevPhoto').addEventListener('click', () => showPhoto(photoIdx - 1));
+    document.getElementById('nextPhoto').addEventListener('click', () => showPhoto(photoIdx + 1));
+    polaroidCard.addEventListener('click', () => showPhoto(photoIdx + 1));
+    showPhoto(0);
+
+    // Full-page interactive snow with cursor/touch wind + festive gold/coral sparkles
+    const snowCanvas = document.getElementById('pageSnow');
+    const sctx = snowCanvas.getContext('2d');
+    let flakes = [], wind = 0, targetWind = 0, gustTimer = 0;
+
+    function resizeSnow() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      snowCanvas.width = window.innerWidth * dpr;
+      snowCanvas.height = window.innerHeight * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function initPageSnow(count = 140) {
+      resizeSnow();
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      flakes = Array.from({ length: count }, (_, idx) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.4 + Math.random() * 3.2,
+        vy: 0.7 + Math.random() * 1.8,
+        vx: (Math.random() - 0.5) * 0.6,
+        alpha: 0.42 + Math.random() * 0.55,
+        tint: idx % 14 === 0 ? '231, 190, 106' : idx % 18 === 0 ? '255, 138, 128' : '255, 250, 242'
+      }));
+    }
+
+    function tickPageSnow() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      sctx.clearRect(0, 0, w, h);
+
+      if (gustTimer > 0) {
+        gustTimer--;
+        if (gustTimer === 0) targetWind = 0;
+      }
+      wind += (targetWind - wind) * 0.04;
+
+      for (const f of flakes) {
+        f.y += f.vy * (gustTimer > 0 ? 1.7 : 1);
+        f.x += f.vx + wind + Math.sin(f.y * 0.015) * 0.35;
+
+        if (f.y > h + 10) { f.y = -10; f.x = Math.random() * w; }
+        if (f.x > w + 15) f.x = -15;
+        if (f.x < -15) f.x = w + 15;
+
+        sctx.fillStyle = `rgba(${f.tint}, ${f.alpha})`;
+        sctx.beginPath();
+        sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      requestAnimationFrame(tickPageSnow);
+    }
+
+    window.addEventListener('resize', resizeSnow);
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      targetWind = nx * 1.8;
+    }, { passive: true });
+    window.addEventListener('pointerdown', () => {
+      gustTimer = 35;
+      targetWind = (Math.random() < 0.5 ? -1 : 1) * 3.2;
+    }, { passive: true });
+
+    // Music-box chime fallback if the MP3 is blocked/missing
+    let chimeTimer = null, audioCtx = null, usingFallback = false;
+    const NOTES = [659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25];
+    function startFallback() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      usingFallback = true;
+      let i = 0;
+      clearInterval(chimeTimer);
+      chimeTimer = setInterval(() => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = NOTES[i % NOTES.length];
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.055, audioCtx.currentTime + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.52);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.58);
+        i++;
+      }, 420);
+      audioBtn.textContent = 'Pause Song';
+    }
+    function stopFallback() {
+      clearInterval(chimeTimer);
+      chimeTimer = null;
+      usingFallback = false;
+      audioBtn.textContent = 'Play Song';
+    }
+
+    function spawnGlobeSnow(count = 65) {
+      globe.querySelectorAll('.flake').forEach(n => n.remove());
+      for (let i = 0; i < count; i++) {
+        const f = document.createElement('span');
+        f.className = 'flake';
+        const size = 2 + Math.random() * 4;
+        f.style.width = size + 'px';
+        f.style.height = size + 'px';
+        f.style.left = (Math.random() * 100) + '%';
+        f.style.animationDuration = (3.5 + Math.random() * 5) + 's';
+        f.style.animationDelay = (-Math.random() * 6) + 's';
+        globe.appendChild(f);
+      }
+    }
+
+    function shakeGlobe() {
+      globe.classList.remove('shake');
+      void globe.offsetWidth;
+      globe.classList.add('shake');
+      spawnGlobeSnow(95);
+      gustTimer = 45;
+      targetWind = (Math.random() < 0.5 ? -1 : 1) * 3.5;
+    }
+
+    function toggleAudio() {
+      if (usingFallback) { stopFallback(); return; }
+      if (!bgm.paused) { bgm.pause(); audioBtn.textContent = 'Play Song'; return; }
+      bgm.play().then(() => { audioBtn.textContent = 'Pause Song'; }).catch(startFallback);
+    }
+
+    document.getElementById('openBtn').addEventListener('click', () => {
+      toggleAudio();
+      gustTimer = 50;
+      targetWind = 2.4;
+      intro.classList.add('fade-out');
+      setTimeout(() => {
+        intro.classList.add('hidden');
+        experience.classList.remove('hidden');
+        requestAnimationFrame(() => experience.classList.remove('fade-out'));
+        spawnGlobeSnow(65);
+      }, 360);
+    });
+
+    audioBtn.addEventListener('click', toggleAudio);
+    document.getElementById('blizzardBtn').addEventListener('click', () => {
+      gustTimer = 65;
+      targetWind = (Math.random() < 0.5 ? -1 : 1) * 4.5;
+    });
+    document.getElementById('shakeBtn').addEventListener('click', shakeGlobe);
+    globe.addEventListener('click', shakeGlobe);
+
+    initPageSnow(140);
+    tickPageSnow();
+  </script>
+</body>
+</html>
